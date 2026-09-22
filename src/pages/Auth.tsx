@@ -25,6 +25,17 @@ export default function Auth() {
   const [pendingVerification, setPendingVerification] = useState(false);
   const [resendingEmail, setResendingEmail] = useState(false);
 
+  const showAuthError = (error: unknown, fallback: string) => {
+    const message = error instanceof Error ? error.message : fallback;
+
+    if (message.toLowerCase().includes('failed to fetch')) {
+      toast.error('Unable to reach the sign-in service. Check your connection and try again.');
+      return;
+    }
+
+    toast.error(message || fallback);
+  };
+
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
@@ -38,16 +49,16 @@ export default function Auth() {
       }
     });
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) {
-        if (session.user.email_confirmed_at) {
-          checkOnboardingStatus(session.user.id);
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) {
+        if (user.email_confirmed_at) {
+          checkOnboardingStatus(user.id);
         } else {
           setPendingVerification(true);
-          setEmail(session.user.email || '');
+          setEmail(user.email || '');
         }
       }
-    });
+    }).catch(() => undefined);
 
     // Check for email confirmation from URL
     const confirmed = searchParams.get('confirmed');
@@ -59,16 +70,17 @@ export default function Auth() {
   }, [navigate, searchParams]);
 
   const checkOnboardingStatus = async (userId: string) => {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('onboarding_completed')
-      .eq('user_id', userId)
-      .maybeSingle();
+    try {
+      const { data: profile, error } = await supabase
+        .from('profiles')
+        .select('onboarding_completed')
+        .eq('user_id', userId)
+        .maybeSingle();
 
-    if (profile?.onboarding_completed) {
-      navigate('/tree');
-    } else {
-      navigate('/onboarding');
+      if (error) throw error;
+      navigate(profile?.onboarding_completed ? '/tree' : '/onboarding');
+    } catch (error) {
+      showAuthError(error, 'We could not load your profile. Please try again.');
     }
   };
 
@@ -84,25 +96,32 @@ export default function Auth() {
     setLoading(true);
     const redirectUrl = `${window.location.origin}/auth?confirmed=true`;
     
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: redirectUrl
-      }
-    });
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email: email.trim(),
+        password,
+        options: {
+          emailRedirectTo: redirectUrl
+        }
+      });
 
-    if (error) {
-      if (error.message.includes('already registered')) {
-        toast.error('This email is already registered. Please sign in instead.');
-      } else {
-        toast.error(error.message);
+      if (error) {
+        if (error.message.includes('already registered')) {
+          toast.error('This email is already registered. Please sign in instead.');
+        } else {
+          showAuthError(error, 'Account creation failed. Please try again.');
+        }
+      } else if (data.user && !data.session) {
+        setPendingVerification(true);
+        toast.success('Verification email sent! Please check your inbox.');
+      } else if (data.user) {
+        await checkOnboardingStatus(data.user.id);
       }
-    } else if (data.user && !data.user.email_confirmed_at) {
-      setPendingVerification(true);
-      toast.success('Verification email sent! Please check your inbox.');
+    } catch (error) {
+      showAuthError(error, 'Account creation failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -115,25 +134,29 @@ export default function Auth() {
     }
 
     setLoading(true);
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
 
-    if (error) {
-      if (error.message.includes('Invalid login credentials')) {
-        toast.error('Invalid email or password. Please try again.');
-      } else if (error.message.includes('Email not confirmed')) {
-        setPendingVerification(true);
-        toast.error('Please verify your email before signing in.');
-      } else {
-        toast.error(error.message);
+      if (error) {
+        if (error.message.includes('Invalid login credentials')) {
+          toast.error('Invalid email or password. Please try again.');
+        } else if (error.message.includes('Email not confirmed')) {
+          setPendingVerification(true);
+          toast.error('Please verify your email before signing in.');
+        } else {
+          showAuthError(error, 'Sign in failed. Please try again.');
+        }
+      } else if (data.user) {
+        await checkOnboardingStatus(data.user.id);
       }
-    } else if (data.user && !data.user.email_confirmed_at) {
-      setPendingVerification(true);
-      toast.error('Please verify your email before accessing the app.');
+    } catch (error) {
+      showAuthError(error, 'Sign in failed. Please try again.');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleResendVerification = async () => {
@@ -145,20 +168,25 @@ export default function Auth() {
     setResendingEmail(true);
     const redirectUrl = `${window.location.origin}/auth?confirmed=true`;
     
-    const { error } = await supabase.auth.resend({
-      type: 'signup',
-      email,
-      options: {
-        emailRedirectTo: redirectUrl
-      }
-    });
+    try {
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email.trim(),
+        options: {
+          emailRedirectTo: redirectUrl
+        }
+      });
 
-    if (error) {
-      toast.error(error.message);
-    } else {
-      toast.success('Verification email sent! Please check your inbox.');
+      if (error) {
+        showAuthError(error, 'Verification email could not be sent.');
+      } else {
+        toast.success('Verification email sent! Please check your inbox.');
+      }
+    } catch (error) {
+      showAuthError(error, 'Verification email could not be sent.');
+    } finally {
+      setResendingEmail(false);
     }
-    setResendingEmail(false);
   };
 
   const handleBackToLogin = async () => {
