@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import type { User } from '@supabase/supabase-js';
+import type { Tables } from '@/integrations/supabase/types';
 import { useCareerShortlist } from '@/hooks/useCareerShortlist';
 import { useCareerHistory } from '@/hooks/useCareerHistory';
 import { careerDetails } from '@/data/careerDetails';
@@ -39,8 +41,8 @@ import { formatDistanceToNow } from 'date-fns';
 
 const Dashboard = () => {
   const navigate = useNavigate();
-  const [user, setUser] = useState<any>(null);
-  const [profile, setProfile] = useState<any>(null);
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<Tables<'profiles'> | null>(null);
   const [loading, setLoading] = useState(true);
   
   const { shortlist, loading: shortlistLoading, removeFromShortlist } = useCareerShortlist();
