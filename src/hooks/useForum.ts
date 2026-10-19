@@ -99,7 +99,7 @@ export const useForum = () => {
       .maybeSingle();
     
     if (error || !data) {
-      console.error('Error fetching post:', error);
+      if (error) console.error('Error fetching post:', error);
       return null;
     }
     
