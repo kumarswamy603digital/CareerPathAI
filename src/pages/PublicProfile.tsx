@@ -44,7 +44,7 @@ const PublicProfile = () => {
         .select('display_name, bio, personality, interests, recommended_career')
         .eq('public_slug', slug)
         .eq('is_public', true)
-        .single();
+        .maybeSingle();
 
       if (error || !data) {
         setNotFound(true);

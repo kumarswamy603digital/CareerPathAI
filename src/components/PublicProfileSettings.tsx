@@ -35,7 +35,7 @@ export const PublicProfileSettings = ({ userId }: PublicProfileSettingsProps) =>
         .from('profiles')
         .select('is_public, display_name, bio, public_slug')
         .eq('user_id', userId)
-        .single();
+        .maybeSingle();
 
       if (!error && data) {
         setIsPublic(data.is_public || false);
