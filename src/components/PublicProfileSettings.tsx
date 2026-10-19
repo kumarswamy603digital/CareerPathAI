@@ -83,8 +83,8 @@ export const PublicProfileSettings = ({ userId }: PublicProfileSettingsProps) =>
       if (error) throw error;
 
       toast.success('Public profile settings saved!');
-    } catch (error: any) {
-      if (error.code === '23505') {
+    } catch (error: unknown) {
+      if ((error as { code?: string })?.code === '23505') {
         toast.error('This profile URL is already taken. Please choose another.');
         generateSlug();
       } else {
