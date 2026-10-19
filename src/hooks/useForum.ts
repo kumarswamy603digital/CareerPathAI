@@ -74,7 +74,7 @@ export const useForum = () => {
         .from('profiles')
         .select('display_name')
         .eq('user_id', post.user_id)
-        .single();
+        .maybeSingle();
       
       const { count } = await supabase
         .from('forum_comments')
@@ -96,10 +96,10 @@ export const useForum = () => {
       .from('forum_posts')
       .select('*')
       .eq('id', postId)
-      .single();
+      .maybeSingle();
     
-    if (error) {
-      console.error('Error fetching post:', error);
+    if (error || !data) {
+      if (error) console.error('Error fetching post:', error);
       return null;
     }
     
@@ -107,7 +107,7 @@ export const useForum = () => {
       .from('profiles')
       .select('display_name')
       .eq('user_id', data.user_id)
-      .single();
+      .maybeSingle();
     
     return {
       ...data,
@@ -132,7 +132,7 @@ export const useForum = () => {
         .from('profiles')
         .select('display_name')
         .eq('user_id', comment.user_id)
-        .single();
+        .maybeSingle();
       
       return {
         ...comment,

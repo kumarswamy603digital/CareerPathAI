@@ -35,7 +35,7 @@ export const PublicProfileSettings = ({ userId }: PublicProfileSettingsProps) =>
         .from('profiles')
         .select('is_public, display_name, bio, public_slug')
         .eq('user_id', userId)
-        .single();
+        .maybeSingle();
 
       if (!error && data) {
         setIsPublic(data.is_public || false);
@@ -83,8 +83,8 @@ export const PublicProfileSettings = ({ userId }: PublicProfileSettingsProps) =>
       if (error) throw error;
 
       toast.success('Public profile settings saved!');
-    } catch (error: any) {
-      if (error.code === '23505') {
+    } catch (error: unknown) {
+      if ((error as { code?: string })?.code === '23505') {
         toast.error('This profile URL is already taken. Please choose another.');
         generateSlug();
       } else {

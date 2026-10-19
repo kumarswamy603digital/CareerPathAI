@@ -23,7 +23,7 @@ interface UserStats {
   public_profiles: number;
 }
 
-export function useAdminAnalytics() {
+export function useAdminAnalytics(enabled = true) {
   const [careerAnalytics, setCareerAnalytics] = useState<CareerAnalytics[]>([]);
   const [assessmentAnalytics, setAssessmentAnalytics] = useState<AssessmentAnalytics[]>([]);
   const [shortlistAnalytics, setShortlistAnalytics] = useState<ShortlistAnalytics[]>([]);
@@ -62,8 +62,10 @@ export function useAdminAnalytics() {
   };
 
   useEffect(() => {
+    if (!enabled) return;
     fetchAnalytics();
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [enabled]);
 
   return {
     careerAnalytics,

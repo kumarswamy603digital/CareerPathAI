@@ -49,7 +49,7 @@ export default function AdminDashboard() {
     isLoading, 
     error,
     refetch 
-  } = useAdminAnalytics();
+  } = useAdminAnalytics(!roleLoading && isAdmin);
 
   useEffect(() => {
     if (!roleLoading && !isAdmin) {
