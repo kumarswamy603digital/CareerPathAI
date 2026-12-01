@@ -161,7 +161,20 @@ const Forum = () => {
               </h2>
             </div>
 
-            {loadingPosts ? (
+            {!isAuthenticated ? (
+              <Card>
+                <CardContent className="pt-6 text-center py-12">
+                  <MessageSquare className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+                  <h3 className="text-lg font-medium mb-2">Sign in to read discussions</h3>
+                  <p className="text-sm text-muted-foreground mb-4">
+                    Forum posts are visible to signed-in members only.
+                  </p>
+                  <Link to="/auth">
+                    <Button>Sign In</Button>
+                  </Link>
+                </CardContent>
+              </Card>
+            ) : loadingPosts ? (
               <div className="space-y-4">
                 {[1, 2, 3].map((i) => (
                   <Card key={i} className="animate-pulse">

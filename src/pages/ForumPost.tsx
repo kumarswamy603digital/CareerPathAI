@@ -105,10 +105,10 @@ const ForumPost = () => {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
-            <h2 className="text-xl font-semibold mb-2">Post not found</h2>
-            <p className="text-muted-foreground mb-4">This discussion may have been deleted.</p>
-            <Link to="/forum">
-              <Button>Back to Forum</Button>
+            <h2 className="text-xl font-semibold mb-2">{currentUserId ? 'Post not found' : 'Sign in to read this discussion'}</h2>
+            <p className="text-muted-foreground mb-4">{currentUserId ? 'This discussion may have been deleted.' : 'Forum discussions are visible to signed-in members only.'}</p>
+            <Link to={currentUserId ? '/forum' : '/auth'}>
+              <Button>{currentUserId ? 'Back to Forum' : 'Sign In'}</Button>
             </Link>
           </CardContent>
         </Card>
