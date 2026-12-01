@@ -23,6 +23,7 @@ export type Database = {
           recommended_career: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           completed_at?: string
           id?: string
@@ -48,6 +49,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           career_name: string
           created_at?: string
@@ -69,6 +71,7 @@ export type Database = {
           user_id: string
           viewed_at: string
         }
+        ComputedFields: never
         Insert: {
           career_name: string
           id?: string
@@ -91,6 +94,7 @@ export type Database = {
           id: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string | null
@@ -116,6 +120,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           content: string
           created_at?: string
@@ -152,6 +157,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category_id: string
           content: string
@@ -195,6 +201,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           bio?: string | null
           created_at?: string
@@ -234,6 +241,7 @@ export type Database = {
           referred_user_id: string | null
           referrer_id: string
         }
+        ComputedFields: never
         Insert: {
           converted_at?: string | null
           created_at?: string
@@ -259,6 +267,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -279,14 +288,14 @@ export type Database = {
     }
     Functions: {
       get_assessment_analytics: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           recommendation_count: number
           recommended_career: string
         }[]
       }
       get_career_analytics: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           career_name: string
           unique_users: number
@@ -294,14 +303,14 @@ export type Database = {
         }[]
       }
       get_shortlist_analytics: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           career_name: string
           shortlist_count: number
         }[]
       }
       get_user_stats: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           public_profiles: number
           total_users: number
