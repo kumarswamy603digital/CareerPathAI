@@ -39,24 +39,13 @@ export default function Auth() {
   useEffect(() => {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' && session?.user) {
-        // Check if email is confirmed
-        if (session.user.email_confirmed_at) {
-          checkOnboardingStatus(session.user.id);
-        } else {
-          setPendingVerification(true);
-          setEmail(session.user.email || '');
-        }
+        checkOnboardingStatus(session.user.id);
       }
     });
 
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (user) {
-        if (user.email_confirmed_at) {
-          checkOnboardingStatus(user.id);
-        } else {
-          setPendingVerification(true);
-          setEmail(user.email || '');
-        }
+        checkOnboardingStatus(user.id);
       }
     }).catch(() => undefined);
 
@@ -115,6 +104,7 @@ export default function Auth() {
         setPendingVerification(true);
         toast.success('Verification email sent! Please check your inbox.');
       } else if (data.user) {
+        toast.success('Account created! Welcome to CareerPath.');
         await checkOnboardingStatus(data.user.id);
       }
     } catch (error) {
@@ -150,6 +140,7 @@ export default function Auth() {
           showAuthError(error, 'Sign in failed. Please try again.');
         }
       } else if (data.user) {
+        toast.success('Account created! Welcome to CareerPath.');
         await checkOnboardingStatus(data.user.id);
       }
     } catch (error) {
